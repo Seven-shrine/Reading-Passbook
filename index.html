@@ -23,6 +23,8 @@ main{padding:18px 14px}.page{display:none}.page.active{display:block}.section-ti
 .paper{background:var(--paper);border:1px solid #d8d0b9;border-radius:7px;box-shadow:0 3px 9px #493d2110;overflow:hidden}
 .paper-head{background:#e9e4d2;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;font-size:10px;color:#657263;letter-spacing:.12em}
 .ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.ledger th{background:#f1eddf;color:#687567;font-weight:600;font-size:10px;padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}.ledger td{padding:11px 5px;border-bottom:1px solid #e4deca;vertical-align:top;line-height:1.45}.ledger tr:last-child td{border-bottom:0}.ledger .date{width:23%;font-variant-numeric:tabular-nums;color:#536253}.ledger .kind{width:16%;font-weight:700}.ledger .detail{width:47%;overflow-wrap:anywhere}.ledger .rating{width:14%;text-align:center;color:var(--gold);letter-spacing:-1px;white-space:nowrap;font-size:11px}.tag{display:inline-block;border-radius:3px;padding:2px 5px;font-size:10px}.tag.borrow{background:#e1eadf;color:#315b49}.tag.return{background:#f0e5d7;color:#98603c}.place{display:block;color:#7b8476;font-size:10px;margin-top:3px}
+.record-actions{display:flex;gap:5px;margin-top:6px}.record-actions button{font-size:10px;padding:4px 7px;border-radius:4px;border:1px solid #d8d2c2;background:#fff;color:var(--green)}.record-actions .delete-record{color:#934b3f;background:#f8eeea;border-color:#ead4cc}
+.modal-backdrop{position:fixed;inset:0;background:#14201999;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.open{display:flex}.edit-modal{width:min(100%,560px);max-height:90vh;overflow:auto;background:#fffdf6;border-radius:12px;padding:18px;box-shadow:0 10px 40px #0003}.edit-modal h3{margin:0 0 14px;color:var(--green)}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions button{flex:1}
 .empty{text-align:center;color:#8a9285;padding:32px 12px;font-size:13px;line-height:1.8}.empty b{display:block;font:18px Georgia,serif;color:#647767;margin-bottom:5px}
 .actions{display:flex;gap:9px;margin:15px 0}.primary,.secondary,.danger{border:0;border-radius:6px;padding:13px 12px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:var(--green);color:white;flex:1}.secondary{background:#e6e2d5;color:var(--green);border:1px solid #d4cfbd}.danger{background:#f5e8e3;color:#934b3f}.form-card{background:#fffdf6;border:1px solid var(--line);border-radius:8px;padding:15px;margin-bottom:14px}.form-card h3{font-size:15px;color:var(--green);margin:0 0 13px}.field{margin-bottom:12px}.field label{display:block;font-size:11px;color:#637064;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:12px;border:1px solid #d8d2c2;border-radius:5px;background:white;color:var(--ink);font-size:16px;min-height:44px}.field input:focus,.field select:focus{outline:2px solid #91ae99;border-color:var(--green)}.hint{font-size:11px;color:#818a7f;line-height:1.6}
 .stars{display:flex;gap:8px}.stars button{border:1px solid #d8d2c2;background:#fff;border-radius:5px;flex:1;padding:8px 2px;font-size:23px;color:#c7c1b2}.stars button.selected{color:var(--gold);border-color:#c8a75d;background:#fbf5e5}
@@ -45,7 +47,6 @@ footer{text-align:center;color:#899185;font:10px Georgia,serif;letter-spacing:.1
 </header>
 <nav>
  <button class="active" data-page="ledger">通帳</button>
- <button data-page="active">貸出中の本</button>
  <button data-page="entry">記帳する</button>
 </nav>
 <main>
@@ -58,12 +59,9 @@ footer{text-align:center;color:#899185;font:10px Georgia,serif;letter-spacing:.1
  </div>
  <div class="tools"><h3>データ管理</h3><p class="hint">機種変更やブラウザのデータ消去に備えて、定期的なバックアップをおすすめします。</p><div class="tool-row"><button class="secondary" id="exportBtn">バックアップを書き出す</button><button class="secondary" id="importBtn">バックアップを読み込む</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
 </section>
-<section id="active" class="page">
- <h2 class="section-title">現在借りている本</h2><p class="sub">返却が済んでいない本の一覧です</p>
- <div class="paper"><div class="paper-head"><span>ON LOAN</span><span id="activeLabel">0 BOOKS</span></div><div id="activeList"></div></div>
-</section>
+
 <section id="entry" class="page">
- <h2 class="section-title">記帳する</h2><p class="sub">借受または返却を選んで記録してください</p>
+ <h2 class="section-title">記帳する</h2><p class="sub">借受または返却を選んで記録してください。記録の編集・削除は通帳から行えます</p>
  <div class="form-card">
   <h3>記帳内容</h3>
   <div class="field"><label for="entryType">取引種別</label><select id="entryType"><option value="borrow">借受</option><option value="return">返却</option></select></div>
@@ -83,6 +81,12 @@ footer{text-align:center;color:#899185;font:10px Georgia,serif;letter-spacing:.1
 <footer>YOUR PERSONAL READING PASSBOOK</footer>
 </main>
 </div>
+<div class="modal-backdrop" id="editBackdrop"><div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editHeading"><h3 id="editHeading">記録を編集</h3>
+<div class="field"><label for="editDate">日付</label><input type="date" id="editDate"></div>
+<div class="field"><label for="editTitle">本のタイトル</label><input id="editTitle" maxlength="120"></div>
+<div class="field" id="editPlaceField"><label for="editPlace">借りた場所</label><input id="editPlace" maxlength="100"></div>
+<div class="field" id="editRatingField"><label>評価（5段階）</label><div class="stars" id="editStars"></div><p class="hint" id="editRatingHint">星を選択してください</p></div>
+<div class="modal-actions"><button class="secondary" id="cancelEdit">キャンセル</button><button class="primary" id="saveEdit">変更を保存</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const KEY='readingPassbook_v1';
@@ -100,11 +104,8 @@ function render(){
  document.getElementById('activeCount').textContent=active.length;
  document.getElementById('returnedCount').textContent=returns.length;
  const body=document.getElementById('ledgerBody');body.innerHTML='';
- events.forEach(e=>{const tr=document.createElement('tr');const kind=e.type==='borrow'?'<span class="tag borrow">借受</span>':'<span class="tag return">返却</span>';const detail=e.type==='borrow'?`${esc(e.title)}<span class="place">${esc(e.place||'場所未登録')}</span>`:esc(e.title);const stars=e.type==='return'?'★'.repeat(e.rating||0)+'☆'.repeat(5-(e.rating||0)):'—';tr.innerHTML=`<td class="date">${fmtDate(e.date)}</td><td class="kind">${kind}</td><td class="detail">${detail}</td><td class="rating">${stars}</td>`;body.appendChild(tr)});
+ events.forEach(e=>{const tr=document.createElement('tr');const kind=e.type==='borrow'?'<span class="tag borrow">借受</span>':'<span class="tag return">返却</span>';const detail=e.type==='borrow'?`${esc(e.title)}<span class="place">${esc(e.place||'場所未登録')}</span>`:esc(e.title);const stars=e.type==='return'?'★'.repeat(e.rating||0)+'☆'.repeat(5-(e.rating||0)):'—';tr.innerHTML=`<td class="date">${fmtDate(e.date)}</td><td class="kind">${kind}</td><td class="detail">${detail}<div class="record-actions"><button type="button" data-edit="${esc(e.bookId)}" data-created="${e.createdAt}">編集</button><button type="button" class="delete-record" data-delete="${esc(e.bookId)}" data-created="${e.createdAt}">削除</button></div></td><td class="rating">${stars}</td>`;body.appendChild(tr)});
  document.getElementById('ledgerEmpty').style.display=events.length?'none':'block';
- const list=document.getElementById('activeList');document.getElementById('activeLabel').textContent=`${active.length} BOOKS`;list.innerHTML='';
- if(!active.length){list.innerHTML='<div class="empty"><b>貸出中の本はありません</b>借受を記帳すると、ここに表示されます。</div>'}
- active.forEach(e=>{const div=document.createElement('div');div.className='book-card';div.innerHTML=`<div class="book-icon"></div><div><div class="book-title">${esc(e.title)}</div><div class="book-meta">借受日：${fmtDate(e.date)}<br>借りた場所：${esc(e.place||'未登録')}</div></div>`;list.appendChild(div)});
  fillReturnOptions();
 }
 function fillReturnOptions(){const sel=document.getElementById('returnBook'), books=activeBooks();sel.innerHTML='';if(!books.length){sel.innerHTML='<option value="">返却できる本がありません</option>';return}books.forEach(b=>{const o=document.createElement('option');o.value=b.bookId;o.textContent=b.title;sel.appendChild(o)})}
@@ -124,6 +125,30 @@ document.getElementById('saveEntry').addEventListener('click',()=>{
   data.events.push({type:'return',bookId,title:book.title,rating,date,createdAt:Date.now()});setRating(0);
  }
  saveData();render();document.getElementById('bookTitle').value='';document.getElementById('bookPlace').value='';document.getElementById('entryDate').value=dateToday();toast('記帳しました');document.querySelector('[data-page="ledger"]').click();
+});
+
+let editingEvent=null, editRating=0;
+function setEditRating(n){editRating=n;document.querySelectorAll('#editStars button').forEach((b,i)=>b.classList.toggle('selected',i<n));document.getElementById('editRatingHint').textContent=n?`${n} / 5`:'星を選択してください'}
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',`${i}つ星`);b.addEventListener('click',()=>setEditRating(i));document.getElementById('editStars').appendChild(b)}
+document.getElementById('ledgerBody').addEventListener('click',e=>{
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+ if(edit){const ev=data.events.find(x=>String(x.bookId)===edit.dataset.edit&&String(x.createdAt)===edit.dataset.created);if(!ev)return;editingEvent=ev;
+ document.getElementById('editDate').value=ev.date;document.getElementById('editTitle').value=ev.title;
+ document.getElementById('editPlaceField').hidden=ev.type!=='borrow';document.getElementById('editPlace').value=ev.place||'';
+ document.getElementById('editRatingField').hidden=ev.type!=='return';setEditRating(ev.rating||0);document.getElementById('editBackdrop').classList.add('open');
+ }else if(del){const ev=data.events.find(x=>String(x.bookId)===del.dataset.delete&&String(x.createdAt)===del.dataset.created);if(!ev)return;
+ if(!confirm(`この${ev.type==='borrow'?'借受':'返却'}記録を削除しますか？`))return;
+ data.events=data.events.filter(x=>x!==ev);saveData();render();toast('記録を削除しました')}
+});
+document.getElementById('cancelEdit').addEventListener('click',()=>{document.getElementById('editBackdrop').classList.remove('open');editingEvent=null});
+document.getElementById('editBackdrop').addEventListener('click',e=>{if(e.target.id==='editBackdrop'){e.currentTarget.classList.remove('open');editingEvent=null}});
+document.getElementById('saveEdit').addEventListener('click',()=>{
+ if(!editingEvent)return;const date=document.getElementById('editDate').value,title=document.getElementById('editTitle').value.trim();
+ if(!date||!title){toast('日付と本のタイトルを入力してください');return}
+ if(editingEvent.type==='return'&&!editRating){toast('評価を選択してください');return}
+ editingEvent.date=date;editingEvent.title=title;
+ if(editingEvent.type==='borrow')editingEvent.place=document.getElementById('editPlace').value.trim();else editingEvent.rating=editRating;
+ saveData();render();document.getElementById('editBackdrop').classList.remove('open');editingEvent=null;toast('変更を保存しました');
 });
 document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`読書通帳バックアップ_${dateToday()}.json`;a.click();URL.revokeObjectURL(url);toast('バックアップを書き出しました')});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
