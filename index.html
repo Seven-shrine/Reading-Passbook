@@ -22,7 +22,7 @@ nav{display:flex;background:#e8e4d6;border-bottom:1px solid #d7d1bd;position:sti
 main{padding:18px 14px}.page{display:none}.page.active{display:block}.section-title{font:18px Georgia,serif;letter-spacing:.08em;margin:2px 3px 13px;color:var(--green)}.sub{font-size:11px;color:var(--muted);margin:-7px 3px 14px}
 .paper{background:var(--paper);border:1px solid #d8d0b9;border-radius:7px;box-shadow:0 3px 9px #493d2110;overflow:hidden}
 .paper-head{background:#e9e4d2;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;font-size:10px;color:#657263;letter-spacing:.12em}
-.ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.ledger th{background:#f1eddf;color:#687567;font-weight:600;font-size:10px;padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}.ledger td{padding:11px 5px;border-bottom:1px solid #e4deca;vertical-align:top;line-height:1.45}.ledger tr:last-child td{border-bottom:0}.ledger .date{width:23%;font-variant-numeric:tabular-nums;color:#536253}.ledger .kind{width:16%;font-weight:700}.ledger .detail{width:47%;overflow-wrap:anywhere}.ledger .rating{width:14%;text-align:center;color:var(--gold);letter-spacing:-1px;white-space:nowrap;font-size:11px}.tag{display:inline-block;border-radius:3px;padding:2px 5px;font-size:10px}.tag.borrow{background:#e1eadf;color:#315b49}.tag.return{background:#f0e5d7;color:#98603c}.place{display:block;color:#7b8476;font-size:10px;margin-top:3px}
+.ledger{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.ledger th{background:#f1eddf;color:#687567;font-weight:600;font-size:10px;padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}.ledger td{padding:11px 5px;border-bottom:1px solid #e4deca;vertical-align:top;line-height:1.45}.ledger tr:last-child td{border-bottom:0}.ledger .date{width:23%;font-variant-numeric:tabular-nums;color:#536253}.ledger .kind{width:16%;font-weight:700}.ledger .detail{width:47%;overflow-wrap:anywhere}.ledger .rating{width:14%;text-align:center;color:var(--gold);letter-spacing:-1px;white-space:nowrap;font-size:11px}.tag{display:inline-block;border-radius:3px;padding:2px 5px;font-size:10px}.tag.borrow{background:#e1eadf;color:#315b49}.tag.return{background:#f0e5d7;color:#98603c}.tag.read{background:#e1eaf5;color:#365f8b}.tag.partial{background:#f7edcf;color:#92712a}.tag.unread{background:#ece9e2;color:#77736a}.place{display:block;color:#7b8476;font-size:10px;margin-top:3px}
 .record-actions{display:flex;gap:5px;margin-top:6px}.record-actions button{font-size:10px;padding:4px 7px;border-radius:4px;border:1px solid #d8d2c2;background:#fff;color:var(--green)}.record-actions .delete-record{color:#934b3f;background:#f8eeea;border-color:#ead4cc}
 .modal-backdrop{position:fixed;inset:0;background:#14201999;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal-backdrop.open{display:flex}.edit-modal{width:min(100%,560px);max-height:90vh;overflow:auto;background:#fffdf6;border-radius:12px;padding:18px;box-shadow:0 10px 40px #0003}.edit-modal h3{margin:0 0 14px;color:var(--green)}.modal-actions{display:flex;gap:8px;margin-top:15px}.modal-actions button{flex:1}
 .empty{text-align:center;color:#8a9285;padding:32px 12px;font-size:13px;line-height:1.8}.empty b{display:block;font:18px Georgia,serif;color:#647767;margin-bottom:5px}
@@ -84,17 +84,17 @@ footer{text-align:center;color:#899185;font:10px Georgia,serif;letter-spacing:.1
 </section>
 
 <section id="entry" class="page">
- <h2 class="section-title">記帳する</h2><p class="sub">借受または返却を選んで記録してください。記録の編集・削除は通帳から行えます</p>
+ <h2 class="section-title">記帳する</h2><p class="sub">借受または読了を記録してください。返却は通帳の各記録から行えます</p>
  <div class="form-card">
   <h3>記帳内容</h3>
-  <div class="field"><label for="entryType">取引種別</label><select id="entryType"><option value="borrow">借受</option><option value="return">返却</option></select></div>
+  <div class="field"><label for="entryType">取引種別</label><select id="entryType"><option value="borrow">借受</option><option value="read">読了</option></select></div>
   <div class="field"><label for="entryDate">日付</label><input type="date" id="entryDate"></div>
   <div id="borrowFields">
    <div class="field"><label for="bookTitle">本の名前</label><input id="bookTitle" maxlength="120" placeholder="例：星の王子さま"></div>
    <div class="field"><label for="bookPlace">借りた場所</label><input id="bookPlace" maxlength="100" placeholder="例：市立図書館"></div>
   </div>
-  <div id="returnFields" hidden>
-   <div class="field"><label for="returnBook">返却する本</label><select id="returnBook"></select></div>
+  <div id="readFields" hidden>
+   <div class="field"><label for="readBook">読了した本</label><select id="readBook"></select></div>
    <div class="field"><label>評価（顔を選択）</label><div class="stars" id="stars" role="group" aria-label="評価"></div><p class="hint" id="ratingHint">顔を選択してください</p></div>
   </div>
   <button class="primary" id="saveEntry">記帳する</button>
@@ -108,12 +108,19 @@ footer{text-align:center;color:#899185;font:10px Georgia,serif;letter-spacing:.1
 <div class="field"><label for="editDate">日付</label><input type="date" id="editDate"></div>
 <div class="field"><label for="editTitle">本のタイトル</label><input id="editTitle" maxlength="120"></div>
 <div class="field" id="editPlaceField"><label for="editPlace">借りた場所</label><input id="editPlace" maxlength="100"></div>
-<div class="field" id="editRatingField"><label>評価（顔を選択）</label><div class="stars" id="editStars"></div><p class="hint" id="editRatingHint">顔を選択してください</p></div>
+<div class="field" id="editRatingField"><label>評価（顔を選択）</label><div class="stars" id="editStars"></div><p class="hint" id="editRatingHint">顔を選択してください</p></div>\n<div class="field" id="editOutcomeField" hidden><label for="editOutcome">読書状況</label><select id="editOutcome"><option value="partial">途中</option><option value="unread">未読</option></select></div>
 <div class="modal-actions"><button class="secondary" id="cancelEdit">キャンセル</button><button class="primary" id="saveEdit">変更を保存</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const KEY='readingPassbook_v1';
 let data=loadData(), rating=0;
+// 旧形式の返却記録に付いていた評価を、新形式の読了記録として引き継ぎます。
+(function migrateOldReturns(){
+ let changed=false;
+ const oldReturns=data.events.filter(e=>e.type==='return'&&Number.isInteger(e.rating)&&e.rating>=1&&e.rating<=5);
+ oldReturns.forEach(e=>{data.events.push({type:'read',bookId:e.bookId,title:e.title,rating:e.rating,date:e.date,createdAt:Number(e.createdAt||Date.now())-0.5});delete e.rating;changed=true});
+ if(changed)saveData();
+})();
 function loadData(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{"events":[]}');return x&&Array.isArray(x.events)?x:{events:[]}}catch(e){return {events:[]}}}
 function saveData(){localStorage.setItem(KEY,JSON.stringify(data))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -122,22 +129,44 @@ function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-');return `${y}/${m}
 function activeBooks(){const map=new Map();[...data.events].sort(sortEvents).forEach(e=>{if(e.type==='borrow')map.set(e.bookId,e);else if(e.type==='return')map.delete(e.bookId)});return [...map.values()]}
 function sortEvents(a,b){return a.date.localeCompare(b.date)||(a.createdAt-b.createdAt)}
 function render(){
- const events=[...data.events].sort(sortEvents), borrows=events.filter(e=>e.type==='borrow'), returns=events.filter(e=>e.type==='return'), active=activeBooks();
+ const events=[...data.events].sort(sortEvents),borrows=events.filter(e=>e.type==='borrow'),returns=events.filter(e=>e.type==='return'),active=activeBooks();
  document.getElementById('totalCount').textContent=borrows.length;
  document.getElementById('activeCount').textContent=active.length;
  document.getElementById('returnedCount').textContent=returns.length;
  const body=document.getElementById('ledgerBody');body.innerHTML='';
- events.forEach(e=>{const tr=document.createElement('tr');const kind=e.type==='borrow'?'<span class="tag borrow">借受</span>':'<span class="tag return">返却</span>';const detail=e.type==='borrow'?`${esc(e.title)}<span class="place">${esc(e.place||'場所未登録')}</span>`:esc(e.title);const faces=['','😞','😐','🙂','😃','🤩'];const stars=e.type==='return'?faces[e.rating||0]:'—';tr.innerHTML=`<td class="date">${fmtDate(e.date)}</td><td class="kind">${kind}</td><td class="detail">${detail}<div class="record-actions"><button type="button" data-edit="${esc(e.bookId)}" data-created="${e.createdAt}">編集</button><button type="button" class="delete-record" data-delete="${esc(e.bookId)}" data-created="${e.createdAt}">削除</button></div></td><td class="rating">${stars}</td>`;body.appendChild(tr)});
+ const returnedIds=new Set(returns.map(e=>e.bookId));
+ events.forEach(e=>{
+  const tr=document.createElement('tr');let kind='',detail=esc(e.title),ratingText='—';const actions=[];
+  if(e.type==='borrow'){kind='<span class="tag borrow">借受</span>';detail+=`<span class="place">${esc(e.place||'場所未登録')}</span>`;if(!returnedIds.has(e.bookId))actions.push(`<button type="button" data-return="${esc(e.bookId)}">返却</button>`)}
+  else if(e.type==='read'){kind='<span class="tag read">読了</span>';ratingText=faceOptions[e.rating-1]||'—'}
+  else if(e.type==='outcome'){kind=e.status==='partial'?'<span class="tag partial">途中</span>':'<span class="tag unread">未読</span>'}
+  else if(e.type==='return')kind='<span class="tag return">返却</span>';
+  actions.push(`<button type="button" data-edit="${esc(e.bookId)}" data-created="${e.createdAt}">編集</button>`);
+  actions.push(`<button type="button" class="delete-record" data-delete="${esc(e.bookId)}" data-created="${e.createdAt}">削除</button>`);
+  tr.innerHTML=`<td class="date">${fmtDate(e.date)}</td><td class="kind">${kind}</td><td class="detail">${detail}<div class="record-actions">${actions.join('')}</div></td><td class="rating">${ratingText}</td>`;body.appendChild(tr);
+ });
  document.getElementById('ledgerEmpty').style.display=events.length?'none':'block';
- fillReturnOptions();
+ fillReadOptions();
 }
-function fillReturnOptions(){const sel=document.getElementById('returnBook'), books=activeBooks();sel.innerHTML='';if(!books.length){sel.innerHTML='<option value="">返却できる本がありません</option>';return}books.forEach(b=>{const o=document.createElement('option');o.value=b.bookId;o.textContent=b.title;sel.appendChild(o)})}
-function setType(){const t=document.getElementById('entryType').value;document.getElementById('borrowFields').hidden=t!=='borrow';document.getElementById('returnFields').hidden=t!=='return';document.getElementById('saveEntry').disabled=t==='return'&&!activeBooks().length;document.getElementById('saveEntry').style.opacity=document.getElementById('saveEntry').disabled?'.5':'1';}
+function fillReadOptions(){
+ const sel=document.getElementById('readBook'),books=activeBooks();
+ const alreadyRead=new Set(data.events.filter(e=>e.type==='read').map(e=>e.bookId));
+ const available=books.filter(b=>!alreadyRead.has(b.bookId));sel.innerHTML='';
+ if(!available.length){sel.innerHTML='<option value="">読了を記録できる本がありません</option>';return}
+ available.forEach(b=>{const o=document.createElement('option');o.value=b.bookId;o.textContent=b.title;sel.appendChild(o)});
+}
+function setType(){
+ const t=document.getElementById('entryType').value;
+ document.getElementById('borrowFields').hidden=t!=='borrow';document.getElementById('readFields').hidden=t!=='read';
+ const noBooks=t==='read'&&!document.getElementById('readBook').value;
+ document.getElementById('saveEntry').disabled=noBooks;document.getElementById('saveEntry').style.opacity=noBooks?'.5':'1';
+}
 const faceOptions=['😞','😐','🙂','😃','🤩'];
 function setRating(n){rating=n;document.querySelectorAll('#stars button').forEach((b,i)=>b.classList.toggle('selected',i+1===n));document.getElementById('ratingHint').textContent=n?`${faceOptions[n-1]} ${n} / 5`:'顔を選択してください'}
 faceOptions.forEach((face,i)=>{const b=document.createElement('button');b.type='button';b.textContent=face;b.setAttribute('aria-label',`${i+1}段階`);b.addEventListener('click',()=>setRating(i+1));document.getElementById('stars').appendChild(b)})
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='entry')setType()}));
 document.getElementById('entryType').addEventListener('change',setType);
+document.getElementById('readBook').addEventListener('change',setType);
 document.getElementById('saveEntry').addEventListener('click',()=>{
  const type=document.getElementById('entryType').value,date=document.getElementById('entryDate').value;
  if(!date){toast('日付を入力してください');return}
@@ -145,8 +174,9 @@ document.getElementById('saveEntry').addEventListener('click',()=>{
   const title=document.getElementById('bookTitle').value.trim(),place=document.getElementById('bookPlace').value.trim();if(!title){toast('本の名前を入力してください');return}
   data.events.push({type:'borrow',bookId:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),title,place,date,createdAt:Date.now()});
  }else{
-  const bookId=document.getElementById('returnBook').value,book=activeBooks().find(x=>x.bookId===bookId);if(!book){toast('返却する本を選択してください');return}if(!rating){toast('評価を選択してください');return}
-  data.events.push({type:'return',bookId,title:book.title,rating,date,createdAt:Date.now()});setRating(0);
+  const bookId=document.getElementById('readBook').value,book=activeBooks().find(x=>x.bookId===bookId);if(!book){toast('読了した本を選択してください');return}
+  if(!rating){toast('評価を選択してください');return}
+  data.events.push({type:'read',bookId,title:book.title,rating,date,createdAt:Date.now()});setRating(0);
  }
  saveData();render();document.getElementById('bookTitle').value='';document.getElementById('bookPlace').value='';document.getElementById('entryDate').value=dateToday();toast('記帳しました');document.querySelector('[data-page="ledger"]').click();
 });
@@ -154,29 +184,47 @@ document.getElementById('saveEntry').addEventListener('click',()=>{
 let editingEvent=null, editRating=0;
 function setEditRating(n){editRating=n;document.querySelectorAll('#editStars button').forEach((b,i)=>b.classList.toggle('selected',i+1===n));document.getElementById('editRatingHint').textContent=n?`${faceOptions[n-1]} ${n} / 5`:'顔を選択してください'}
 faceOptions.forEach((face,i)=>{const b=document.createElement('button');b.type='button';b.textContent=face;b.setAttribute('aria-label',`${i+1}段階`);b.addEventListener('click',()=>setEditRating(i+1));document.getElementById('editStars').appendChild(b)})
+function openReturn(bookId){
+ const book=data.events.find(x=>x.type==='borrow'&&x.bookId===bookId);
+ if(!book||data.events.some(x=>x.type==='return'&&x.bookId===bookId))return;
+ const choice=prompt(`「${book.title}」の読書状況を選んでください。\\n1：途中\\n2：未読\\n※読了済みの場合は、先に「読了」を記帳してください。`);
+ if(choice===null)return;const status=choice.trim()==='1'?'partial':choice.trim()==='2'?'unread':null;
+ if(!status){toast('1 または 2 を入力してください');return}
+ const now=Date.now();data.events.push({type:'outcome',status,bookId,title:book.title,date:dateToday(),createdAt:now},{type:'return',bookId,title:book.title,date:dateToday(),createdAt:now+1});
+ saveData();render();toast('返却を記録しました');
+}
 document.getElementById('ledgerBody').addEventListener('click',e=>{
- const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
- if(edit){const ev=data.events.find(x=>String(x.bookId)===edit.dataset.edit&&String(x.createdAt)===edit.dataset.created);if(!ev)return;editingEvent=ev;
- document.getElementById('editDate').value=ev.date;document.getElementById('editTitle').value=ev.title;
- document.getElementById('editPlaceField').hidden=ev.type!=='borrow';document.getElementById('editPlace').value=ev.place||'';
- document.getElementById('editRatingField').hidden=ev.type!=='return';setEditRating(ev.rating||0);document.getElementById('editBackdrop').classList.add('open');
- }else if(del){const ev=data.events.find(x=>String(x.bookId)===del.dataset.delete&&String(x.createdAt)===del.dataset.created);if(!ev)return;
- if(!confirm(`この${ev.type==='borrow'?'借受':'返却'}記録を削除しますか？`))return;
- data.events=data.events.filter(x=>x!==ev);saveData();render();toast('記録を削除しました')}
+ const ret=e.target.closest('[data-return]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+ if(ret){openReturn(ret.dataset.return);return}
+ if(edit){
+  const ev=data.events.find(x=>String(x.bookId)===edit.dataset.edit&&String(x.createdAt)===edit.dataset.created);if(!ev)return;editingEvent=ev;
+  document.getElementById('editDate').value=ev.date;document.getElementById('editTitle').value=ev.title;
+  document.getElementById('editPlaceField').hidden=ev.type!=='borrow';document.getElementById('editPlace').value=ev.place||'';
+  document.getElementById('editRatingField').hidden=ev.type!=='read';setEditRating(ev.rating||0);
+  document.getElementById('editOutcomeField').hidden=ev.type!=='outcome';document.getElementById('editOutcome').value=ev.status||'partial';
+  document.getElementById('editBackdrop').classList.add('open');
+ }else if(del){
+  const ev=data.events.find(x=>String(x.bookId)===del.dataset.delete&&String(x.createdAt)===del.dataset.created);if(!ev)return;
+  if(!confirm(`この${ev.type==='borrow'?'借受':ev.type==='return'?'返却':ev.type==='read'?'読了':'読書状況'}記録を削除しますか？`))return;
+  if(ev.type==='borrow')data.events=data.events.filter(x=>x.bookId!==ev.bookId);else data.events=data.events.filter(x=>x!==ev);
+  saveData();render();toast('記録を削除しました');
+ }
 });
 document.getElementById('cancelEdit').addEventListener('click',()=>{document.getElementById('editBackdrop').classList.remove('open');editingEvent=null});
 document.getElementById('editBackdrop').addEventListener('click',e=>{if(e.target.id==='editBackdrop'){e.currentTarget.classList.remove('open');editingEvent=null}});
 document.getElementById('saveEdit').addEventListener('click',()=>{
  if(!editingEvent)return;const date=document.getElementById('editDate').value,title=document.getElementById('editTitle').value.trim();
  if(!date||!title){toast('日付と本のタイトルを入力してください');return}
- if(editingEvent.type==='return'&&!editRating){toast('評価を選択してください');return}
+ if(editingEvent.type==='read'&&!editRating){toast('評価を選択してください');return}
  editingEvent.date=date;editingEvent.title=title;
- if(editingEvent.type==='borrow')editingEvent.place=document.getElementById('editPlace').value.trim();else editingEvent.rating=editRating;
+ if(editingEvent.type==='borrow')editingEvent.place=document.getElementById('editPlace').value.trim();
+ else if(editingEvent.type==='read')editingEvent.rating=editRating;
+ else if(editingEvent.type==='outcome')editingEvent.status=document.getElementById('editOutcome').value;
  saveData();render();document.getElementById('editBackdrop').classList.remove('open');editingEvent=null;toast('変更を保存しました');
 });
 document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`読書通帳バックアップ_${dateToday()}.json`;a.click();URL.revokeObjectURL(url);toast('バックアップを書き出しました')});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.events)||!x.events.every(v=>['borrow','return'].includes(v.type)&&v.date&&v.bookId&&v.title))throw Error();if(!confirm('現在の記録をバックアップの内容に置き換えます。よろしいですか？'))return;data=x;saveData();render();toast('バックアップを復元しました')}catch(err){toast('読み込めないファイルです')}e.target.value=''});
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.events)||!x.events.every(v=>['borrow','return','read','outcome'].includes(v.type)&&v.date&&v.bookId&&v.title&&(v.type!=='read'||(Number.isInteger(v.rating)&&v.rating>=1&&v.rating<=5))&&(v.type!=='outcome'||['partial','unread'].includes(v.status))))throw Error();if(!confirm('現在の記録をバックアップの内容に置き換えます。よろしいですか？'))return;data=x;saveData();render();toast('バックアップを復元しました')}catch(err){toast('読み込めないファイルです')}e.target.value=''});
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 document.getElementById('entryDate').value=dateToday();setRating(0);render();setType();
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
