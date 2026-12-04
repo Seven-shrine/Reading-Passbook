@@ -188,11 +188,118 @@ function openReturn(bookId){
  const book=data.events.find(x=>x.type==='borrow'&&x.bookId===bookId);
  if(!book||data.events.some(x=>x.type==='return'&&x.bookId===bookId))return;
 
- const choice=confirm(
-  `「${book.title}」は最後まで読みましたか？\n\nOK：途中まで読んだ\nキャンセル：未読`
+ // 選択画面の背景
+ const overlay=document.createElement('div');
+ overlay.style.cssText=`
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(20,32,25,.65);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+ `;
+
+ // 選択画面本体
+ const panel=document.createElement('div');
+ panel.style.cssText=`
+  width:100%;
+  max-width:420px;
+  background:#fffdf6;
+  border:1px solid #d8d0b9;
+  border-radius:12px;
+  padding:24px 20px 18px;
+  box-shadow:0 10px 40px #0004;
+  text-align:center;
+ `;
+
+ const heading=document.createElement('h3');
+ heading.textContent='返却の記録';
+ heading.style.cssText='margin:0 0 12px;color:#315b49;font-size:20px';
+
+ const title=document.createElement('p');
+ title.textContent=`「${book.title}」`;
+ title.style.cssText='font-weight:700;font-size:15px;margin:0 0 18px;overflow-wrap:anywhere';
+
+ const message=document.createElement('p');
+ message.textContent='この本の読書状況を選んでください。';
+ message.style.cssText='font-size:13px;color:#718074;margin:0 0 18px';
+
+ function makeButton(label,description,status,color,bg){
+  const button=document.createElement('button');
+  button.type='button';
+  button.style.cssText=`
+   display:block;
+   width:100%;
+   padding:14px;
+   margin:9px 0;
+   border:1px solid ${color};
+   border-radius:8px;
+   background:${bg};
+   color:${color};
+   text-align:left;
+   cursor:pointer;
+  `;
+
+  const strong=document.createElement('strong');
+  strong.textContent=label;
+  strong.style.cssText='display:block;font-size:15px;margin-bottom:4px';
+
+  const small=document.createElement('span');
+  small.textContent=description;
+  small.style.cssText='display:block;font-size:11px;opacity:.85';
+
+  button.append(strong,small);
+  button.addEventListener('click',()=>{
+   overlay.remove();
+   completeReturn(bookId,status);
+  });
+  return button;
+ }
+
+ const partialButton=makeButton(
+  '途中まで読んだ',
+  '読み始めたけれど、最後までは読んでいない',
+  'partial','#92712a','#f7edcf'
  );
 
- const status=choice?'partial':'unread';
+ const unreadButton=makeButton(
+  '読まずに返却した',
+  '今回は読まずに返却する',
+  'unread','#77736a','#ece9e2'
+ );
+
+ const cancel=document.createElement('button');
+ cancel.type='button';
+ cancel.textContent='キャンセル';
+ cancel.style.cssText=`
+  border:0;
+  background:transparent;
+  color:#718074;
+  padding:12px 20px;
+  margin-top:5px;
+  font-size:13px;
+ `;
+ cancel.addEventListener('click',()=>overlay.remove());
+
+ panel.append(
+  heading,title,message,
+  partialButton,unreadButton,cancel
+ );
+ overlay.appendChild(panel);
+
+ overlay.addEventListener('click',e=>{
+  if(e.target===overlay)overlay.remove();
+ });
+
+ document.body.appendChild(overlay);
+}
+
+function completeReturn(bookId,status){
+ const book=data.events.find(x=>x.type==='borrow'&&x.bookId===bookId);
+ if(!book||data.events.some(x=>x.type==='return'&&x.bookId===bookId))return;
+
  const now=Date.now();
 
  data.events.push(
@@ -216,7 +323,8 @@ function openReturn(bookId){
  saveData();
  render();
  toast('返却を記録しました');
-}document.getElementById('ledgerBody').addEventListener('click',e=>{
+}
+document.getElementById('ledgerBody').addEventListener('click',e=>{
  const ret=e.target.closest('[data-return]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
  if(ret){openReturn(ret.dataset.return);return}
  if(edit){
