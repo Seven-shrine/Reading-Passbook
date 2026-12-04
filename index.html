@@ -187,13 +187,36 @@ faceOptions.forEach((face,i)=>{const b=document.createElement('button');b.type='
 function openReturn(bookId){
  const book=data.events.find(x=>x.type==='borrow'&&x.bookId===bookId);
  if(!book||data.events.some(x=>x.type==='return'&&x.bookId===bookId))return;
- const choice=prompt(`「${book.title}」の読書状況を選んでください。\\n1：途中\\n2：未読\\n※読了済みの場合は、先に「読了」を記帳してください。`);
- if(choice===null)return;const status=choice.trim()==='1'?'partial':choice.trim()==='2'?'unread':null;
- if(!status){toast('1 または 2 を入力してください');return}
- const now=Date.now();data.events.push({type:'outcome',status,bookId,title:book.title,date:dateToday(),createdAt:now},{type:'return',bookId,title:book.title,date:dateToday(),createdAt:now+1});
- saveData();render();toast('返却を記録しました');
-}
-document.getElementById('ledgerBody').addEventListener('click',e=>{
+
+ const choice=confirm(
+  `「${book.title}」は最後まで読みましたか？\n\nOK：途中まで読んだ\nキャンセル：未読`
+ );
+
+ const status=choice?'partial':'unread';
+ const now=Date.now();
+
+ data.events.push(
+  {
+   type:'outcome',
+   status,
+   bookId,
+   title:book.title,
+   date:dateToday(),
+   createdAt:now
+  },
+  {
+   type:'return',
+   bookId,
+   title:book.title,
+   date:dateToday(),
+   createdAt:now+1
+  }
+ );
+
+ saveData();
+ render();
+ toast('返却を記録しました');
+}document.getElementById('ledgerBody').addEventListener('click',e=>{
  const ret=e.target.closest('[data-return]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
  if(ret){openReturn(ret.dataset.return);return}
  if(edit){
